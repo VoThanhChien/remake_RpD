@@ -516,9 +516,8 @@ public class Hero extends Char {
 				|| (tier == 3 && subClass == HeroSubClass.NONE)
 				|| (tier == 4 && armorAbility == null)) {
 			return 0;
-		} else if (buff(PotionOfDivineInspiration.DivineInspirationTracker.class) != null
-					&& buff(PotionOfDivineInspiration.DivineInspirationTracker.class).isBoosted(tier)) {
-			bonusPoints += 2;
+		} else if (buff(PotionOfDivineInspiration.DivineInspirationTracker.class) != null) {
+			bonusPoints += 2 * buff(PotionOfDivineInspiration.DivineInspirationTracker.class).getBoostCount(tier);
 		}
 		if (tier == 3 && buff(ElixirOfTalent.BonusTalentTracker.class) != null) {
 			bonusPoints += 4;

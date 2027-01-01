@@ -71,24 +71,6 @@ public class PotionOfDivineInspiration extends ExoticPotion {
 		boolean[] enabled = new boolean[5];
 		enabled[1] = enabled[2] = enabled[3] = enabled[4] = true;
 
-		DivineInspirationTracker tracker = hero.buff(DivineInspirationTracker.class);
-
-		if (tracker != null){
-			boolean allBoosted = true;
-			for (int i = 1; i <= 4; i++){
-				if (tracker.isBoosted(i)){
-					enabled[i] = false;
-				} else {
-					allBoosted = false;
-				}
-			}
-
-			if (allBoosted){
-				GLog.w(Messages.get(this, "no_more_points"));
-				return;
-			}
-		}
-
 		GameScene.show(new WndOptions(
 				new ItemSprite(this),
 				Messages.titleCase(trueName()),
@@ -169,27 +151,43 @@ public class PotionOfDivineInspiration extends ExoticPotion {
 		}
 
 		private boolean[] boostedTiers = new boolean[5];
+		private int[] boostCounts = new int[5];
 
 		private static final String BOOSTED_TIERS = "boosted_tiers";
+		private static final String BOOST_COUNTS = "boost_counts";
 
 		@Override
 		public void storeInBundle(Bundle bundle) {
 			super.storeInBundle(bundle);
 			bundle.put(BOOSTED_TIERS, boostedTiers);
+			bundle.put(BOOST_COUNTS, boostCounts);
 		}
 
 		@Override
 		public void restoreFromBundle(Bundle bundle) {
 			super.restoreFromBundle(bundle);
 			boostedTiers = bundle.getBooleanArray(BOOSTED_TIERS);
+			if (bundle.contains(BOOST_COUNTS)) {
+				boostCounts = bundle.getIntArray(BOOST_COUNTS);
+			} else {
+				boostCounts = new int[5];
+				for (int i = 1; i <= 4; i++) {
+					boostCounts[i] = boostedTiers[i] ? 1 : 0;
+				}
+			}
 		}
 
 		public void setBoosted( int tier ){
 			boostedTiers[tier] = true;
+			boostCounts[tier]++;
 		}
 
 		public boolean isBoosted( int tier ){
-			return boostedTiers[tier];
+			return boostCounts[tier] > 0 || boostedTiers[tier];
+		}
+
+		public int getBoostCount( int tier ){
+			return boostCounts[tier];
 		}
 
 	}
